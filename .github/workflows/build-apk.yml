@@ -26,6 +26,16 @@ jobs:
           yes | "$ANDROID_HOME/tools/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
           sed -i "s|^\[app\]|[app]\nandroid.sdk_path = $ANDROID_HOME\nandroid.skip_update = True|" buildozer.spec
       - run: buildozer -v android debug
+      - name: Periksa APK
+        run: |
+          APK=$(ls bin/*.apk)
+          BT="$ANDROID_HOME/build-tools/34.0.0"
+          ls -l "$APK"
+          sha256sum "$APK"
+          unzip -tq "$APK"
+          "$BT/apksigner" verify --verbose "$APK"
+          "$BT/zipalign" -c -v 4 "$APK" | tail -1
+          "$BT/aapt" dump badging "$APK" | grep -E "package|sdkVersion|targetSdkVersion|native-code|launchable"
       - uses: actions/upload-artifact@v4
         with:
           name: StickmanCodeAlive-apk
