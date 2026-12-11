@@ -4,9 +4,7 @@ Aplikasi ramah anak: buat Stickman / Stickwoman yang hidup, tanpa coding.
 
 ## Unduh APK
 
-1. Buka tab **Actions**, pilih hasil build **Build APK** yang bercentang hijau.
-2. Di bagian **Artifacts**, unduh `StickmanCodeAlive-apk` (harus login GitHub).
-3. Ekstrak, lalu pasang APK-nya di HP. Anak-anak: minta izin orang tua.
+[Unduh StickmanCodeAlive.apk](https://github.com/justluthficlaude-dot/stickCode-Alive/releases/download/apk-terbaru/StickmanCodeAlive.apk), lalu pasang di HP. Anak-anak: minta izin orang tua.
 
 Build jalan otomatis setiap ada perubahan di branch `main`.
 

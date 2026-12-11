@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths-ignore: ["README.md"]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -40,3 +42,10 @@ jobs:
         with:
           name: StickmanCodeAlive-apk
           path: bin/*.apk
+      - name: Pasang link unduh langsung
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp bin/*.apk StickmanCodeAlive.apk
+          gh release view apk-terbaru >/dev/null 2>&1 || gh release create apk-terbaru --title "StickmanCode Alive - APK terbaru" --notes "Unduh StickmanCodeAlive.apk lalu pasang. Untuk HP 64-bit, Android 7 ke atas." --latest
+          gh release upload apk-terbaru StickmanCodeAlive.apk --clobber
