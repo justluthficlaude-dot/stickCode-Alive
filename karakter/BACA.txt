@@ -1,0 +1,1 @@
+contoh_*.psd: contoh rig siap pakai. Masukkan lewat tombol MASUKKAN PSD, atau ganti nama jadi stickman.psd / stickwoman.psd sebelum build.
