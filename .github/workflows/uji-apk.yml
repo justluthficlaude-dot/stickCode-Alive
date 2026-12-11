@@ -1,0 +1,39 @@
+name: Uji APK
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/uji-apk.yml"]
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsSL -o app.apk https://github.com/justluthficlaude-dot/stickCode-Alive/releases/download/apk-terbaru/StickmanCodeAlive.apk
+      - name: Periksa isi paket
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt" list -v app.apk | grep -E "resources.arsc|AndroidManifest|\.so$" | head -20
+          "$BT/aapt" dump xmltree app.apk AndroidManifest.xml | head -60
+          "$BT/zipalign" -c -v 4 app.apk | grep -E "resources.arsc|succes|FAIL"
+      - name: Nyalakan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Tulis skrip uji
+        run: |
+          cat > uji.sh <<'SKRIP'
+          PKG=org.stickmancode.stickmancodealive
+          echo "HASIL ABI: $(adb shell getprop ro.product.cpu.abilist)"
+          echo "HASIL INSTALL: $(adb install app.apk 2>&1)"
+          adb logcat -c
+          adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
+          sleep 60
+          echo "HASIL PID: $(adb shell pidof $PKG)"
+          adb logcat -d | grep -E "PackageManager|PackageInstaller|python|Traceback|FATAL|AndroidRuntime|DEBUG   :" | tail -80
+          SKRIP
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          script: bash uji.sh
